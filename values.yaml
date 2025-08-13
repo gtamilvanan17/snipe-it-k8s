@@ -1,0 +1,83 @@
+# Snipe-IT Configuration Values for kubeadm cluster on Azure VM (2vCPU, 8GB RAM)
+
+# Application Configuration
+app:
+  name: snipe-it
+  version: v1.0.0
+  namespace: snipe-it
+  replicas: 1
+
+# Database Configuration
+database:
+  type: mysql
+  version: "8.0"
+  database: snipeit
+  username: snipeit
+  rootPassword: rootpassword
+  storage:
+    size: 3Gi
+    storageClass: "" # local-path-provisioner for kubeadm
+
+# Application Storage
+storage:
+  size: 5Gi
+  storageClass: "" # local-path-provisioner for kubeadm
+
+# Service Configuration
+service:
+  type: NodePort
+  port: 80
+  nodePort: 32600
+
+# Ingress Configuration
+ingress:
+  enabled: true
+  className: nginx
+  host: snipe-it.local
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+
+# Resources optimized for 2vCPU 8GB VM
+resources:
+  app:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "1Gi"
+      cpu: "800m"
+  database:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# ArgoCD Configuration
+argocd:
+  enabled: true
+  namespace: argocd
+  project: default
+  repoURL: https://github.com/your-username/snipe-it-k8s.git
+  targetRevision: HEAD
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+  revisionHistoryLimit: 3
+
+# Cluster Information
+cluster:
+  type: kubeadm
+  provider: azure
+  specs:
+    vcpu: 2
+    memory: "8Gi"
+    storage: local-path-provisioner

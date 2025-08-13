@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: snipe-it-storage
+  namespace: snipe-it
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: "" # Use default storage class (local-path-provisioner for kubeadm)
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: snipe-it-mysql
+  namespace: snipe-it
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 3Gi
+  storageClassName: "" # Use default storage class (local-path-provisioner for kubeadm)

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snipe-it
+  namespace: snipe-it
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: snipe-it
+  template:
+    metadata:
+      labels:
+        app: snipe-it
+    spec:
+      containers:
+      - name: snipe-it
+        image: snipeit/snipe-it:latest
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name: snipe-it-config
+        - secretRef:
+            name: snipe-it-secret
+        volumeMounts:
+        - name: snipe-it-storage
+          mountPath: /var/www/html/storage
+        - name: snipe-it-storage
+          mountPath: /var/www/html/public/uploads
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "1Gi"
+            cpu: "800m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: snipe-it-storage
+        persistentVolumeClaim:
+          claimName: snipe-it-storage

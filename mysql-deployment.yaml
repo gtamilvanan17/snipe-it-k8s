@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snipe-it-mysql
+  namespace: snipe-it
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: snipe-it-mysql
+  template:
+    metadata:
+      labels:
+        app: snipe-it-mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "rootpassword"
+        - name: MYSQL_DATABASE
+          value: "snipeit"
+        - name: MYSQL_USER
+          value: "snipeit"
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: snipe-it-secret
+              key: DB_PASSWORD
+        - name: MYSQL_INNODB_BUFFER_POOL_SIZE
+          value: "256M"
+        - name: MYSQL_MAX_CONNECTIONS
+          value: "100"
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: /var/lib/mysql
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          tcpSocket:
+            port: 3306
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          tcpSocket:
+            port: 3306
+          initialDelaySeconds: 30
+          periodSeconds: 10
+      volumes:
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: snipe-it-mysql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: snipe-it-mysql
+  namespace: snipe-it
+spec:
+  selector:
+    app: snipe-it-mysql
+  ports:
+  - port: 3306
+    targetPort: 3306
+  type: ClusterIP
